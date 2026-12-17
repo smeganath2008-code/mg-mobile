@@ -1,516 +1,440 @@
 
-const defaultProducts = [
-  {id:1,name:"iPhone 16 Pro Max",brand:"Apple",price:129900,ram:"8GB",storage:"256GB",camera:"48MP",battery:"4685mAh",rating:4.9,category:"Flagship",image:"https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=500"},
-  {id:2,name:"Samsung Galaxy S25 Ultra",brand:"Samsung",price:124999,ram:"12GB",storage:"256GB",camera:"200MP",battery:"5000mAh",rating:4.9,category:"Flagship",image:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=500"},
-  {id:3,name:"Vivo V40",brand:"Vivo",price:34999,ram:"8GB",storage:"256GB",camera:"50MP",battery:"5500mAh",rating:4.5,category:"Mid-range",image:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500"},
-  {id:4,name:"Oppo Reno 13",brand:"Oppo",price:37999,ram:"8GB",storage:"256GB",camera:"50MP",battery:"5600mAh",rating:4.4,category:"Mid-range",image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500"},
-  {id:5,name:"Redmi Note 14",brand:"Redmi",price:18999,ram:"8GB",storage:"128GB",camera:"50MP",battery:"5500mAh",rating:4.3,category:"Budget",image:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500"},
-  {id:6,name:"Realme 14 Pro",brand:"Realme",price:24999,ram:"8GB",storage:"256GB",camera:"50MP",battery:"6000mAh",rating:4.4,category:"Budget",image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500"}
+const products = [
+  {id:1,name:"iPhone 16 Pro Max",brand:"Apple",price:129900,oldPrice:144900,rating:4.9,category:"Flagship",display:"6.9-inch OLED",processor:"A18 Pro",camera:"48MP + 48MP + 12MP",battery:"4685 mAh",storage:"256GB",image:"https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=700",desc:"A premium flagship experience with a powerful chip, advanced camera system and a large immersive display."},
+  {id:2,name:"Samsung Galaxy S25",brand:"Samsung",price:89999,oldPrice:94999,rating:4.8,category:"Flagship",display:"6.2-inch AMOLED",processor:"Snapdragon 8 Elite",camera:"50MP + 10MP + 12MP",battery:"4000 mAh",storage:"256GB",image:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=700",desc:"A compact premium Android phone with a bright display, versatile cameras and flagship performance."},
+  {id:3,name:"OnePlus 13",brand:"OnePlus",price:69999,oldPrice:74999,rating:4.7,category:"Flagship",display:"6.82-inch AMOLED",processor:"Snapdragon 8 Elite",camera:"50MP triple camera",battery:"6000 mAh",storage:"256GB",image:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=700",desc:"A performance-focused flagship with a smooth display, fast charging and a capable camera setup."},
+  {id:4,name:"Google Pixel 9 Pro",brand:"Google",price:99999,oldPrice:109999,rating:4.8,category:"Flagship",display:"6.3-inch LTPO OLED",processor:"Google Tensor G4",camera:"50MP triple camera",battery:"4700 mAh",storage:"256GB",image:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=700",desc:"A clean Android experience with smart software features and a camera system designed for everyday photography."},
+  {id:5,name:"iPhone 15",brand:"Apple",price:59900,oldPrice:69900,rating:4.6,category:"Mid-range",display:"6.1-inch OLED",processor:"A16 Bionic",camera:"48MP + 12MP",battery:"3349 mAh",storage:"128GB",image:"https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=700",desc:"A balanced Apple experience with a bright display, capable cameras and dependable everyday performance."},
+  {id:6,name:"Samsung Galaxy A55",brand:"Samsung",price:38999,oldPrice:42999,rating:4.5,category:"Mid-range",display:"6.6-inch AMOLED",processor:"Exynos 1480",camera:"50MP triple camera",battery:"5000 mAh",storage:"128GB",image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700",desc:"A versatile mid-range option with a vivid display, long-lasting battery and everyday camera features."},
+  {id:7,name:"Redmi Note 14",brand:"Xiaomi",price:18999,oldPrice:21999,rating:4.4,category:"Budget",display:"6.67-inch AMOLED",processor:"Dimensity series",camera:"50MP main camera",battery:"5500 mAh",storage:"128GB",image:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=700",desc:"A value-focused phone for daily tasks, entertainment and practical everyday use."},
+  {id:8,name:"Vivo T3x",brand:"Vivo",price:13999,oldPrice:15999,rating:4.3,category:"Budget",display:"6.72-inch LCD",processor:"Snapdragon 6 Gen 1",camera:"50MP + 2MP",battery:"6000 mAh",storage:"128GB",image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700",desc:"A budget-friendly choice focused on battery life, a large screen and smooth daily usage."}
 ];
 
 const $ = id => document.getElementById(id);
+const money = n => "₹" + Number(n).toLocaleString("en-IN");
 
-function load(key, fallback) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-let products = load("mgProducts", defaultProducts);
-let cart = load("mgCart", []);
-let wishlist = load("mgWishlist", []);
-let compareList = load("mgCompare", []);
-let reviews = load("mgReviews", []);
-
-let selectedCategory = "All";
-let showingWishlist = false;
+let cart = JSON.parse(localStorage.getItem("mgCart") || "[]");
+let wishlist = JSON.parse(localStorage.getItem("mgWishlist") || "[]");
+let compared = [];
+let activeCategory = "All";
+let userReviews = JSON.parse(localStorage.getItem("mgReviews") || "[]");
 let toastTimer;
 
 function save() {
-  const data = {
-    mgProducts: products,
-    mgCart: cart,
-    mgWishlist: wishlist,
-    mgCompare: compareList,
-    mgReviews: reviews
-  };
-
-  Object.entries(data).forEach(([key,value]) => {
-    localStorage.setItem(key, JSON.stringify(value));
-  });
-}
-
-function money(value) {
-  return "₹" + Number(value).toLocaleString("en-IN");
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
+  localStorage.setItem("mgCart", JSON.stringify(cart));
+  localStorage.setItem("mgWishlist", JSON.stringify(wishlist));
+  localStorage.setItem("mgReviews", JSON.stringify(userReviews));
 }
 
 function toast(message) {
-  const box = $("toast");
-  if (!box) return;
-
-  box.textContent = message;
-  box.classList.add("show");
-
+  $("toast").textContent = message;
+  $("toast").classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => box.classList.remove("show"), 2500);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
 }
 
-function getProduct(id) {
-  return products.find(p => p.id === Number(id));
+function fillBrands() {
+  [...new Set(products.map(p => p.brand))].forEach(brand => {
+    const option = document.createElement("option");
+    option.value = brand;
+    option.textContent = brand;
+    $("brandFilter").append(option);
+  });
 }
-
-/* BRAND FILTER */
-
-function renderBrands() {
-  const select = $("brandFilter");
-  if (!select) return;
-
-  const current = select.value || "all";
-  const brands = [...new Set(products.map(p => p.brand))];
-
-  select.innerHTML =
-    '<option value="all">All brands</option>' +
-    brands.map(b => `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`).join("");
-
-  select.value = brands.includes(current) ? current : "all";
-}
-
-/* PRODUCT CARDS */
 
 function productCard(p) {
-  const wished = wishlist.includes(p.id);
-  const compared = compareList.includes(p.id);
-
   return `
     <article class="product-card">
       <div class="product-image">
-        <img src="${escapeHTML(p.image)}"
-             alt="${escapeHTML(p.name)}"
-             loading="lazy"
-             onerror="this.style.display='none'">
+        <span class="product-tag">${p.category}</span>
+        <button class="wish-btn ${wishlist.includes(p.id) ? "on" : ""}"
+          data-wish="${p.id}">${wishlist.includes(p.id) ? "♥" : "♡"}</button>
+        <img src="${p.image}" alt="${p.name}" loading="lazy"
+          onerror="this.style.opacity='.15'">
       </div>
-
       <div class="product-info">
-        <span class="product-brand">${escapeHTML(p.brand)}</span>
-        <h3>${escapeHTML(p.name)}</h3>
-
-        <p>⭐ ${Number(p.rating || 4.5).toFixed(1)}</p>
-        <p>${escapeHTML(p.ram || "8GB")} RAM · ${escapeHTML(p.storage || "128GB")}</p>
-
-        <h3 class="price">${money(p.price)}</h3>
-
-        <div class="product-actions">
-          <button data-action="add" data-id="${p.id}">🛒 Add</button>
-          <button data-action="wish" data-id="${p.id}">
-            ${wished ? "♥ Saved" : "♡ Wishlist"}
-          </button>
-          <button data-action="compare" data-id="${p.id}">
-            ${compared ? "✓ Added" : "⚖ Compare"}
-          </button>
-          <button data-action="view" data-id="${p.id}">Details ↗</button>
+        <span class="product-brand">${p.brand.toUpperCase()}</span>
+        <h3>${p.name}</h3>
+        <div class="rating-line">★ ${p.rating}
+          <span>${p.rating >= 4.8 ? "Excellent" : "Very good"}</span>
         </div>
+        <div class="spec-chips">
+          <span>${p.display}</span>
+          <span>${p.storage}</span>
+          <span>${p.battery}</span>
+        </div>
+        <div class="price-line">
+          <div><strong>${money(p.price)}</strong>
+          <del>${money(p.oldPrice)}</del></div>
+        </div>
+        <div class="card-actions">
+          <button data-details="${p.id}">View review</button>
+          <button class="add-btn" data-add="${p.id}">Add to cart +</button>
+        </div>
+        <button class="text-link compare-add" data-compare="${p.id}"
+          style="margin-top:12px;background:none;border:0">
+          ＋ Add to compare
+        </button>
       </div>
-    </article>
-  `;
+    </article>`;
 }
 
 function renderProducts() {
-  const grid = $("productGrid");
-  if (!grid) return;
+  let list = [...products];
 
-  let list = showingWishlist
-    ? products.filter(p => wishlist.includes(p.id))
-    : [...products];
+  const q = $("searchInput").value.trim().toLowerCase();
+  const brand = $("brandFilter").value;
+  const sort = $("sortFilter").value;
 
-  const query = $("searchInput")?.value.toLowerCase().trim() || "";
-  const brand = $("brandFilter")?.value || "all";
-  const sort = $("sortFilter")?.value || "featured";
-
-  list = list.filter(p => {
-    const matchesSearch =
-      p.name.toLowerCase().includes(query) ||
-      p.brand.toLowerCase().includes(query) ||
-      (p.ram || "").toLowerCase().includes(query) ||
-      (p.camera || "").toLowerCase().includes(query);
-
-    const matchesBrand = brand === "all" || p.brand === brand;
-    const matchesCategory =
-      selectedCategory === "All" || p.category === selectedCategory;
-
-    return matchesSearch && matchesBrand && matchesCategory;
-  });
+  list = list.filter(p =>
+    (activeCategory === "All" || p.category === activeCategory) &&
+    (brand === "all" || p.brand === brand) &&
+    `${p.name} ${p.brand} ${p.processor}`.toLowerCase().includes(q)
+  );
 
   if (sort === "low") list.sort((a,b) => a.price - b.price);
   if (sort === "high") list.sort((a,b) => b.price - a.price);
-  if (sort === "rating") list.sort((a,b) => (b.rating || 0) - (a.rating || 0));
+  if (sort === "rating") list.sort((a,b) => b.rating - a.rating);
 
-  grid.innerHTML = list.map(productCard).join("");
-
-  if ($("emptyState")) {
-    $("emptyState").classList.toggle("hidden", list.length > 0);
-  }
+  $("productGrid").innerHTML = list.map(productCard).join("");
+  $("emptyState").classList.toggle("hidden", list.length > 0);
 }
-
-/* CATEGORY FILTER */
-
-$("categoryRow")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-category]");
-  if (!button) return;
-
-  selectedCategory = button.dataset.category;
-
-  document.querySelectorAll(".category-pill").forEach(item => {
-    item.classList.remove("selected");
-  });
-
-  button.classList.add("selected");
-  renderProducts();
-});
-
-/* SEARCH AND SORT */
-
-$("searchInput")?.addEventListener("input", renderProducts);
-$("brandFilter")?.addEventListener("change", renderProducts);
-$("sortFilter")?.addEventListener("change", renderProducts);
-
-/* CART */
 
 function addToCart(id) {
-  const product = getProduct(id);
-  if (!product) return;
+  const item = cart.find(x => x.id === id);
 
-  const item = cart.find(p => p.id === Number(id));
-
-  if (item) {
-    item.qty++;
-  } else {
-    cart.push({id:Number(id),qty:1});
-  }
+  if (item) item.qty++;
+  else cart.push({id, qty:1});
 
   save();
-  renderCart();
-  toast("Added to cart successfully!");
+  updateCart();
+  toast("Added to your cart");
 }
 
-function changeQuantity(id, amount) {
-  const item = cart.find(p => p.id === Number(id));
-  if (!item) return;
+function updateCart() {
+  const count = cart.reduce((n,x) => n + x.qty, 0);
 
-  item.qty += amount;
+  $("cartCount").textContent = count;
+  $("wishlistCount").textContent = wishlist.length;
 
-  if (item.qty <= 0) {
-    cart = cart.filter(p => p.id !== Number(id));
-  }
+  const rows = cart.map(x => {
+    const p = products.find(y => y.id === x.id);
+    if (!p) return "";
 
-  save();
-  renderCart();
-}
-
-function removeCart(id) {
-  cart = cart.filter(p => p.id !== Number(id));
-  save();
-  renderCart();
-}
-
-function renderCart() {
-  const count = cart.reduce((sum,item) => sum + item.qty, 0);
-
-  if ($("cartCount")) $("cartCount").textContent = count;
-
-  if (!$("cartItems")) return;
-
-  cart = cart.filter(item => getProduct(item.id));
-
-  $("cartItems").innerHTML = cart.length
-    ? cart.map(item => {
-        const p = getProduct(item.id);
-
-        return `
-          <div class="cart-item">
-            <div>
-              <strong>${escapeHTML(p.name)}</strong>
-              <p>${money(p.price)} each</p>
-              <p>Subtotal: ${money(p.price * item.qty)}</p>
-            </div>
-
-            <div class="cart-controls">
-              <button data-action="minus" data-id="${p.id}">−</button>
-              <strong>${item.qty}</strong>
-              <button data-action="plus" data-id="${p.id}">+</button>
-              <button data-action="remove" data-id="${p.id}">Remove</button>
-            </div>
+    return `
+      <div class="cart-row">
+        <img src="${p.image}" alt="${p.name}">
+        <div>
+          <b>${p.name}</b>
+          <small>${money(p.price)}</small>
+          <div class="qty-controls">
+            <button data-qty="${p.id}" data-change="-1">−</button>
+            <span>${x.qty}</span>
+            <button data-qty="${p.id}" data-change="1">+</button>
           </div>
-        `;
-      }).join("")
-    : "<p>Your cart is empty.</p>";
+        </div>
+        <button class="cart-remove" data-remove="${p.id}">Remove</button>
+      </div>`;
+  }).join("");
 
-  const total = cart.reduce((sum,item) => {
-    const p = getProduct(item.id);
-    return sum + (p ? p.price * item.qty : 0);
+  $("cartItems").innerHTML = rows ||
+    '<p class="empty-state">Your cart is empty. Explore mobiles to add one.</p>';
+
+  const total = cart.reduce((n,x) => {
+    const p = products.find(y => y.id === x.id);
+    return n + (p ? p.price * x.qty : 0);
   }, 0);
 
-  if ($("cartTotal")) $("cartTotal").textContent = money(total);
-  if ($("cartCount")) $("cartCount").textContent = count;
+  $("cartTotal").textContent = money(total);
 }
 
-$("cartOpen")?.addEventListener("click", () => {
-  $("cartOverlay")?.classList.add("active");
-});
+function openCart() {
+  $("cartOverlay").classList.add("open");
+}
 
-$("cartClose")?.addEventListener("click", () => {
-  $("cartOverlay")?.classList.remove("active");
-});
+function closeCart() {
+  $("cartOverlay").classList.remove("open");
+}
 
-$("cartOverlay")?.addEventListener("click", event => {
-  if (event.target === $("cartOverlay")) {
-    $("cartOverlay").classList.remove("active");
-  }
-});
-
-$("checkoutBtn")?.addEventListener("click", () => {
-  if (!cart.length) {
-    toast("Your cart is empty!");
-    return;
-  }
-
-  toast("Demo checkout: no payment will be collected.");
-});
-
-/* WISHLIST */
-
-function toggleWishlist(id) {
-  id = Number(id);
-
+function updateWishlist(id) {
   if (wishlist.includes(id)) {
     wishlist = wishlist.filter(x => x !== id);
-    toast("Removed from wishlist");
   } else {
     wishlist.push(id);
-    toast("Added to wishlist!");
   }
 
   save();
-  renderWishlist();
+  updateCart();
   renderProducts();
-}
 
-function renderWishlist() {
-  if ($("wishlistCount")) {
-    $("wishlistCount").textContent = wishlist.length;
-  }
-}
-
-$("wishlistTop")?.addEventListener("click", () => {
-  showingWishlist = !showingWishlist;
-
-  selectedCategory = "All";
-
-  document.querySelectorAll(".category-pill").forEach(item => {
-    item.classList.toggle("selected", item.dataset.category === "All");
-  });
-
-  $("mobiles")?.scrollIntoView({behavior:"smooth"});
-
-  toast(showingWishlist ? "Showing wishlist" : "Showing all mobiles");
-  renderProducts();
-});
-
-/* COMPARE */
-
-function toggleCompare(id) {
-  id = Number(id);
-
-  if (compareList.includes(id)) {
-    compareList = compareList.filter(x => x !== id);
-    toast("Removed from comparison");
-  } else if (compareList.length >= 3) {
-    toast("Maximum 3 mobiles can be compared!");
-    return;
-  } else {
-    compareList.push(id);
-    toast("Added to comparison!");
-  }
-
-  save();
-  renderCompare();
-  renderProducts();
+  toast(wishlist.includes(id) ? "Added to wishlist" : "Removed from wishlist");
 }
 
 function renderCompare() {
-  const box = $("compareBox");
-  if (!box) return;
+  const selected = compared
+    .map(id => products.find(p => p.id === id))
+    .filter(Boolean);
 
-  compareList = compareList.filter(id => getProduct(id));
-
-  const list = compareList.map(getProduct);
-
-  if (!list.length) {
-    box.innerHTML = `
-      <div class="compare-empty">
-        ＋ Select “Compare” on any mobile card to build your comparison.
-      </div>
-    `;
+  if (!selected.length) {
+    $("compareBox").innerHTML =
+      '<div class="compare-empty">＋ Select “Compare” on any mobile card to build your comparison.</div>';
     return;
   }
 
   const rows = [
-    ["Image", p => `<img src="${escapeHTML(p.image)}" alt="" width="65">`],
-    ["Name", p => escapeHTML(p.name)],
-    ["Brand", p => escapeHTML(p.brand)],
-    ["Price", p => money(p.price)],
-    ["RAM", p => escapeHTML(p.ram)],
-    ["Storage", p => escapeHTML(p.storage)],
-    ["Camera", p => escapeHTML(p.camera)],
-    ["Battery", p => escapeHTML(p.battery)],
-    ["Rating", p => "⭐ " + (p.rating || 4.5)]
+    ["Brand","brand"],
+    ["Price","price"],
+    ["Display","display"],
+    ["Processor","processor"],
+    ["Camera","camera"],
+    ["Battery","battery"],
+    ["Storage","storage"],
+    ["Rating","rating"]
   ];
 
-  box.innerHTML = `
-    <div class="compare-table-wrap">
-      <table class="compare-table">
-        <thead>
+  $("compareBox").innerHTML = `
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Specification</th>
+          ${selected.map(p => `
+            <th>${p.name}<br>
+              <button class="remove-compare" data-uncompare="${p.id}">
+                Remove ×
+              </button>
+            </th>`).join("")}
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(([label,key]) => `
           <tr>
-            <th>Specification</th>
-            ${list.map(p => `<th>${escapeHTML(p.name)}</th>`).join("")}
-          </tr>
-        </thead>
-        <tbody>
-          ${rows.map(([label,getValue]) => `
-            <tr>
-              <th>${label}</th>
-              ${list.map(p => `<td>${getValue(p)}</td>`).join("")}
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
-    </div>
-    <button class="btn btn-ghost" id="clearCompareBtn">Clear comparison</button>
-  `;
-
-  $("clearCompareBtn")?.addEventListener("click", () => {
-    compareList = [];
-    save();
-    renderCompare();
-    renderProducts();
-  });
+            <td>${label}</td>
+            ${selected.map(p => `
+              <td>${key === "price" ? money(p[key]) :
+                key === "rating" ? "★ " + p[key] : p[key]}</td>
+            `).join("")}
+          </tr>`).join("")}
+      </tbody>
+    </table>`;
 }
 
-/* PRODUCT DETAILS */
-
-function viewProduct(id) {
-  const p = getProduct(id);
+function openDetails(id) {
+  const p = products.find(x => x.id === id);
   if (!p) return;
 
   $("detailContent").innerHTML = `
-    <div class="detail-product">
-      <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}">
-      <span class="eyebrow">${escapeHTML(p.brand)}</span>
-      <h2>${escapeHTML(p.name)}</h2>
-      <h3 class="price">${money(p.price)}</h3>
-      <p>⭐ ${p.rating || 4.5} Rating</p>
-      <p>RAM: ${escapeHTML(p.ram)}</p>
-      <p>Storage: ${escapeHTML(p.storage)}</p>
-      <p>Camera: ${escapeHTML(p.camera)}</p>
-      <p>Battery: ${escapeHTML(p.battery)}</p>
-      <button class="btn btn-primary" data-action="add" data-id="${p.id}">
-        Add to Cart
-      </button>
-    </div>
-  `;
+    <div class="detail-layout">
+      <img src="${p.image}" alt="${p.name}">
+      <div>
+        <span class="product-brand">${p.brand.toUpperCase()} · ${p.category.toUpperCase()}</span>
+        <h2>${p.name}</h2>
+        <div class="rating-line">★ ${p.rating} / 5</div>
+        <h2>${money(p.price)}</h2>
+        <p>${p.desc}</p>
+        <div class="detail-specs">
+          ${[
+            ["Display",p.display],
+            ["Processor",p.processor],
+            ["Camera",p.camera],
+            ["Battery",p.battery],
+            ["Storage",p.storage],
+            ["Category",p.category]
+          ].map(x => `
+            <div><small>${x[0]}</small><b>${x[1]}</b></div>
+          `).join("")}
+        </div>
+        <button class="btn btn-primary" data-add="${p.id}">
+          Add to cart +
+        </button>
+      </div>
+    </div>`;
 
-  $("detailModal")?.classList.add("active");
+  $("detailModal").classList.add("open");
 }
 
-document.querySelectorAll("[data-close]").forEach(button => {
-  button.addEventListener("click", () => {
-    $(button.dataset.close)?.classList.remove("active");
-  });
-});
+const sampleReviews = [
+  {name:"Arun K.",product:"iPhone 16 Pro Max",rating:5,comment:"The display is beautiful and the camera is excellent for everyday photos."},
+  {name:"Priya S.",product:"Samsung Galaxy S25",rating:5,comment:"Smooth performance and a comfortable size. The comparison feature is useful."},
+  {name:"Karthik R.",product:"OnePlus 13",rating:4,comment:"Great performance and battery details. Easy to compare phones."}
+];
 
-document.querySelectorAll(".modal-backdrop").forEach(modal => {
-  modal.addEventListener("click", event => {
-    if (event.target === modal) modal.classList.remove("active");
-  });
-});
-
-/* REVIEWS */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
 
 function renderReviews() {
-  const grid = $("reviewGrid");
-  if (!grid) return;
+  const all = [...userReviews, ...sampleReviews];
 
-  const demoReviews = [
-    {name:"Arun",rating:5,comment:"Great mobile collection and easy comparison."},
-    {name:"Karthik",rating:4,comment:"Useful website to explore smartphones."},
-    {name:"Priya",rating:5,comment:"Simple design and helpful product details."}
-  ];
-
-  const allReviews = [...reviews,...demoReviews];
-
-  grid.innerHTML = allReviews.map(r => `
+  $("reviewGrid").innerHTML = all.slice(0,6).map(r => `
     <article class="review-card">
-      <h3>${escapeHTML(r.name)}</h3>
-      <p class="review-stars">${"★".repeat(Math.max(1,Math.min(5,Number(r.rating))))}</p>
-      <p>${escapeHTML(r.comment)}</p>
-    </article>
-  `).join("");
+      <div class="stars">
+        ${"★".repeat(Number(r.rating))}${"☆".repeat(5-Number(r.rating))}
+      </div>
+      <p>“${escapeHtml(r.comment)}”</p>
+      <div class="review-author">
+        <div class="avatar">${escapeHtml(r.name.charAt(0).toUpperCase())}</div>
+        <div>
+          <b>${escapeHtml(r.name)}</b>
+          <small>${escapeHtml(r.product)}</small>
+        </div>
+      </div>
+    </article>`).join("");
 }
 
-function renderReviewOptions() {
-  const select = $("reviewProduct");
-  if (!select) return;
-
-  select.innerHTML = products.map(p => `
-    <option value="${p.id}">${escapeHTML(p.name)}</option>
-  `).join("");
+function showModal(id) {
+  $(id).classList.add("open");
 }
 
-$("writeReviewBtn")?.addEventListener("click", () => {
-  renderReviewOptions();
-  $("reviewModal")?.classList.add("active");
-});
+function hideModal(id) {
+  $(id).classList.remove("open");
+}
 
-$("reviewForm")?.addEventListener("submit", event => {
-  event.preventDefault();
+/* INITIAL SETUP */
+fillBrands();
+renderProducts();
+updateCart();
+renderCompare();
+renderReviews();
 
-  const form = event.target;
-  const data = new FormData(form);
+$("year").textContent = new Date().getFullYear();
 
-  reviews.unshift({
-    name: String(data.get("name") || "").trim(),
-    product: Number(data.get("product")),
-    rating: Number(data.get("rating")),
-    comment: String(data.get("comment") || "").trim()
+$("reviewProduct").innerHTML = products
+  .map(p => `<option>${p.name}</option>`)
+  .join("");
+
+/* SEARCH AND FILTERS */
+$("searchInput").addEventListener("input", renderProducts);
+$("brandFilter").addEventListener("change", renderProducts);
+$("sortFilter").addEventListener("change", renderProducts);
+
+$("categoryRow").addEventListener("click", e => {
+  const b = e.target.closest("[data-category]");
+  if (!b) return;
+
+  activeCategory = b.dataset.category;
+
+  document.querySelectorAll(".category-pill").forEach(x => {
+    x.classList.toggle("selected", x === b);
   });
 
-  save();
-  renderReviews();
-  form.reset();
+  renderProducts();
+});
 
-  $("reviewModal")?.classList.remove("active");
-  toast("Thank you! Review submitted.");
+/* PRODUCT BUTTONS */
+document.addEventListener("click", e => {
+  const add = e.target.closest("[data-add]");
+  if (add) {
+    addToCart(Number(add.dataset.add));
+    return;
+  }
+
+  const wish = e.target.closest("[data-wish]");
+  if (wish) {
+    updateWishlist(Number(wish.dataset.wish));
+    return;
+  }
+
+  const detail = e.target.closest("[data-details]");
+  if (detail) {
+    openDetails(Number(detail.dataset.details));
+    return;
+  }
+
+  const comp = e.target.closest("[data-compare]");
+  if (comp) {
+    const id = Number(comp.dataset.compare);
+
+    if (!compared.includes(id)) {
+      if (compared.length >= 3) {
+        toast("Compare up to three phones");
+        return;
+      }
+
+      compared.push(id);
+      renderCompare();
+      toast("Added to comparison");
+    } else {
+      toast("Already in comparison");
+    }
+    return;
+  }
+
+  const un = e.target.closest("[data-uncompare]");
+  if (un) {
+    compared = compared.filter(x => x !== Number(un.dataset.uncompare));
+    renderCompare();
+    return;
+  }
+
+  const qty = e.target.closest("[data-qty]");
+  if (qty) {
+    const id = Number(qty.dataset.qty);
+    const item = cart.find(x => x.id === id);
+
+    if (!item) return;
+
+    item.qty += Number(qty.dataset.change);
+
+    if (item.qty <= 0) {
+      cart = cart.filter(x => x.id !== id);
+    }
+
+    save();
+    updateCart();
+    return;
+  }
+
+  const rem = e.target.closest("[data-remove]");
+  if (rem) {
+    cart = cart.filter(x => x.id !== Number(rem.dataset.remove));
+    save();
+    updateCart();
+    return;
+  }
+
+  const close = e.target.closest("[data-close]");
+  if (close) {
+    hideModal(close.dataset.close);
+  }
+});
+
+/* CART */
+$("cartOpen").addEventListener("click", openCart);
+$("cartClose").addEventListener("click", closeCart);
+
+$("cartOverlay").addEventListener("click", e => {
+  if (e.target === $("cartOverlay")) closeCart();
+});
+
+/* WISHLIST */
+$("wishlistTop").addEventListener("click", () => {
+  if (!wishlist.length) {
+    toast("Your wishlist is empty");
+    return;
+  }
+
+  activeCategory = "All";
+  $("searchInput").value = "";
+  $("brandFilter").value = "all";
+
+  renderProducts();
+  toast("Your wishlist items are marked with ♥");
 });
 
 /* THEME */
-
-$("themeToggle")?.addEventListener("click", () => {
+$("themeToggle").addEventListener("click", () => {
   document.body.classList.toggle("light");
 
-  const theme = document.body.classList.contains("light") ? "light" : "dark";
-
-  localStorage.setItem("mgTheme", theme);
+  localStorage.setItem(
+    "mgTheme",
+    document.body.classList.contains("light") ? "light" : "dark"
+  );
 });
 
 if (localStorage.getItem("mgTheme") === "light") {
@@ -518,63 +442,57 @@ if (localStorage.getItem("mgTheme") === "light") {
 }
 
 /* MOBILE MENU */
-
-$("menuToggle")?.addEventListener("click", () => {
-  $("mainNav")?.classList.toggle("open");
+$("menuToggle").addEventListener("click", () => {
+  $("mainNav").classList.toggle("open");
 });
 
-$("mainNav")?.addEventListener("click", event => {
-  if (event.target.closest("a")) {
-    $("mainNav")?.classList.remove("open");
+$("mainNav").addEventListener("click", e => {
+  if (e.target.matches("a")) {
+    $("mainNav").classList.remove("open");
   }
 });
 
-/* ACTIVE NAVIGATION */
+/* REVIEWS */
+$("writeReviewBtn").addEventListener("click", () => {
+  showModal("reviewModal");
+});
 
-document.querySelectorAll(".nav-link").forEach(link => {
-  link.addEventListener("click", () => {
-    document.querySelectorAll(".nav-link").forEach(item => {
-      item.classList.remove("active");
-    });
+$("reviewForm").addEventListener("submit", e => {
+  e.preventDefault();
 
-    link.classList.add("active");
+  const d = new FormData(e.target);
+
+  userReviews.unshift({
+    name: d.get("name"),
+    product: d.get("product"),
+    rating: Number(d.get("rating")),
+    comment: d.get("comment")
   });
-});
 
-/* GENERAL BUTTON ACTIONS */
-
-document.addEventListener("click", event => {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
-
-  const id = Number(button.dataset.id);
-  const action = button.dataset.action;
-
-  if (action === "add") addToCart(id);
-  if (action === "wish") toggleWishlist(id);
-  if (action === "compare") toggleCompare(id);
-  if (action === "view") viewProduct(id);
-  if (action === "plus") changeQuantity(id,1);
-  if (action === "minus") changeQuantity(id,-1);
-  if (action === "remove") removeCart(id);
-});
-
-/* FOOTER YEAR */
-
-if ($("year")) {
-  $("year").textContent = new Date().getFullYear();
-}
-
-/* INITIAL LOAD */
-
-function renderAll() {
-  renderBrands();
-  renderProducts();
-  renderCart();
-  renderWishlist();
-  renderCompare();
+  save();
   renderReviews();
-  renderReviewOptions();
-}
+  e.target.reset();
+  hideModal("reviewModal");
 
-renderAll();
+  toast("Thanks! Your review is saved on this browser.");
+});
+
+/* DEMO CHECKOUT */
+$("checkoutBtn").addEventListener("click", () => {
+  if (!cart.length) {
+    toast("Your cart is empty");
+    return;
+  }
+
+  alert("Demo checkout only. No payment or order has been placed.");
+});
+
+/* KEYBOARD */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeCart();
+
+    document.querySelectorAll(".modal-backdrop.open")
+      .forEach(x => x.classList.remove("open"));
+  }
+});
